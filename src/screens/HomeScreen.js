@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
@@ -30,7 +31,7 @@ function Header() {
 }
 
 export default function HomeScreen({ navigation }) {
-  const { posts, stories } = useApp();
+  const { posts, stories, loading, error } = useApp();
 
   const renderItem = useCallback(
     ({ item }) => (
@@ -53,6 +54,23 @@ export default function HomeScreen({ navigation }) {
     [stories]
   );
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.centered}>
+        <ActivityIndicator size="large" color="#C13584" />
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.centered}>
+        <Ionicons name="wifi-outline" size={48} color="#999" />
+        <Text style={styles.errorText}>{error}</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
@@ -72,6 +90,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    gap: 12,
+  },
+  errorText: {
+    color: '#555',
+    fontSize: 14,
+    textAlign: 'center',
+    paddingHorizontal: 32,
   },
   header: {
     flexDirection: 'row',
